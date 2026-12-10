@@ -1,0 +1,154 @@
+#
+# -*- coding:utf-8 mode:bash -*-
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 National Institute of Advanced Industrial Science and Technology (AIST)
+# This file is distributed under the two-clause BSD license.
+# For the full text of the license, see the LICENSE file in the project root directory.
+# このファイルは2条項BSDライセンスの下で配布されています。
+# ライセンス全文はプロジェクト直下の LICENSE を参照してください。
+#
+# OpenAI's ChatGPT partially generated this code.
+# Author has modified some parts.
+# OpenAIのChatGPTがこのコードの一部を生成しました。
+# 著者が修正している部分があります。
+
+#
+# ptp-wait-ready用Bash補完処理
+#
+
+_ptp_wait_ready()
+{
+    local cur prev value
+    local options
+
+    COMPREPLY=()
+    cur="${COMP_WORDS[COMP_CWORD]}"
+    prev="${COMP_WORDS[COMP_CWORD-1]}"
+
+    options="\
+--config \
+--node-role \
+--interface \
+--ptp4l-service \
+--pmc \
+--pmc-socket \
+--transport-specific \
+--link-timeout \
+--port-registration-timeout \
+--pmc-timeout \
+--sync-timeout \
+--command-timeout \
+--poll-interval \
+--max-fault-episodes \
+--stable-samples \
+--max-master-offset-ns \
+--require-master-port \
+--skip-hw-timestamp-check \
+--verbose \
+-h \
+--help"
+
+    #
+    # 値候補が限定される--option=value形式を補完するための処理
+    #
+    case "${cur}" in
+        --node-role=*)
+            value="${cur#--node-role=}"
+            COMPREPLY=(
+                $(compgen -W "GRANDMASTER CLIENT BOUNDARY_CLOCK" -- "${value}")
+            )
+            COMPREPLY=("${COMPREPLY[@]/#/--node-role=}")
+            return 0
+            ;;
+        --transport-specific=*)
+            value="${cur#--transport-specific=}"
+            COMPREPLY=(
+                $(compgen -W \
+                    "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15" \
+                    -- "${value}")
+            )
+            COMPREPLY=("${COMPREPLY[@]/#/--transport-specific=}")
+            return 0
+            ;;
+    esac
+
+    #
+    # 直前のオプションに応じて入力対象の候補を限定するための処理
+    #
+    case "${prev}" in
+        --node-role)
+            COMPREPLY=(
+                $(compgen -W "GRANDMASTER CLIENT BOUNDARY_CLOCK" -- "${cur}")
+            )
+            return 0
+            ;;
+        --transport-specific)
+            COMPREPLY=(
+                $(compgen -W \
+                    "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15" \
+                    -- "${cur}")
+            )
+            return 0
+            ;;
+        --interface)
+            if [[ -d /sys/class/net ]]; then
+                COMPREPLY=(
+                    $(compgen -W \
+                        "$(command ls -1 /sys/class/net 2>/dev/null)" \
+                        -- "${cur}")
+                )
+            fi
+            return 0
+            ;;
+        --config)
+            _filedir '@(yaml|yml)'
+            return 0
+            ;;
+        --pmc-socket)
+            _filedir
+            return 0
+            ;;
+        --pmc)
+            COMPREPLY=(
+                $(compgen -c -- "${cur}")
+            )
+            return 0
+            ;;
+        --ptp4l-service)
+            if command -v systemctl >/dev/null 2>&1; then
+                COMPREPLY=(
+                    $(compgen -W \
+                        "$(systemctl list-unit-files \
+                            --type=service \
+                            --no-legend 2>/dev/null | \
+                            awk '{print $1}')" \
+                        -- "${cur}")
+                )
+            fi
+            return 0
+            ;;
+        --link-timeout|\
+        --port-registration-timeout|\
+        --pmc-timeout|\
+        --sync-timeout|\
+        --command-timeout|\
+        --poll-interval|\
+        --max-fault-episodes|\
+        --stable-samples|\
+        --max-master-offset-ns)
+            return 0
+            ;;
+    esac
+
+    #
+    # オプション名の入力中だけ利用可能なオプションを候補として提示するための処理
+    #
+    if [[ -z "${cur}" || "${cur}" == -* ]]; then
+        COMPREPLY=(
+            $(compgen -W "${options}" -- "${cur}")
+        )
+    fi
+}
+
+complete -F _ptp_wait_ready ptp-wait-ready

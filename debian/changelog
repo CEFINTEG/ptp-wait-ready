@@ -1,0 +1,12 @@
+ptp-wait-ready (0.1.1-1) unstable; urgency=medium
+
+  * Add systemd service dependencies for network-online.target and
+    ptp4l.service.
+
+ -- National Institute of Advanced Industrial Science and Technology (AIST) <katou.takeharu@aist.go.jp>  Fri, 28 Aug 2026 11:55:00 +0900
+
+ptp-wait-ready (0.1.0-1) unstable; urgency=medium
+
+  * Initial Debian package for ptp-wait-ready.
+
+ -- National Institute of Advanced Industrial Science and Technology (AIST) <katou.takeharu@aist.go.jp>  Tue, 11 Feb 2026 00:00:00 +0900

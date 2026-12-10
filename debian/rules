@@ -1,0 +1,30 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --with python3
+
+override_dh_auto_configure:
+	./autogen.sh
+	./configure PYTHON=python3 --prefix=/usr --sysconfdir=/etc
+
+override_dh_auto_build:
+	$(MAKE)
+
+# ptp-wait-ready パッケージ直下に直接インストールする
+override_dh_auto_install:
+	$(MAKE) DESTDIR=$(CURDIR)/debian/ptp-wait-ready install
+
+# dh_install は何もしない ( すでに debian/ptp-wait-ready に入れているため )
+override_dh_install:
+	# Files already installed into debian/ptp-wait-ready; nothing to do.
+	:
+
+# 環境に依存するのでmake checkはスキップする
+override_dh_auto_test:
+	@echo "Skipping dh_auto_test: Step4/Step5 tests require sudo and external SSH hosts; run tests manually on real environment."
+	@# no-op
+	:
+# ノード単位serviceは利用者が設定ファイル作成後に明示的に有効化するため、
+# パッケージ導入時にはenable/startしない。
+override_dh_installsystemd:
+	dh_installsystemd --no-enable --no-start

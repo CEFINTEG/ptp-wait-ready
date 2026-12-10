@@ -1,0 +1,16 @@
+# ptp-wait-ready のPython依存モジュールはOSディストリビューションの
+# パッケージから導入することを推奨する。
+#
+# 実行時依存:
+#   AlmaLinux 9: python3-pyyaml, python3-jsonschema
+#   Ubuntu 24.04: python3-yaml, python3-jsonschema
+#
+# 開発・単体テスト時の追加依存:
+#   python3-pytest, python3-coverage
+#
+# pipでの導入を前提としたrequirementsファイルではなく、必要なPython
+# モジュールを明示するための一覧として管理する。
+# PyYAML
+# jsonschema
+# pytest
+# coverage

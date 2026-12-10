@@ -1,0 +1,37 @@
+Source: ptp-wait-ready
+Section: utils
+Priority: optional
+Maintainer: National Institute of Advanced Industrial Science and Technology (AIST) <katou.takeharu@aist.go.jp>
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-python,
+ python3-all,
+ python3-setuptools,
+ python3-yaml,
+ python3-jsonschema,
+ gettext,
+ bash,
+ autoconf,
+ automake,
+ pkg-config
+Standards-Version: 4.6.2
+
+Package: ptp-wait-ready
+Architecture: all
+Depends:
+ ${misc:Depends},
+ ${python3:Depends},
+ python3 (>= 3.9),
+ linuxptp,
+ ethtool,
+ systemd,
+ python3-yaml,
+ python3-jsonschema
+Suggests:
+ bash-completion,
+ zsh
+Description: A script to wait for PTP time synchronization completion.
+ This package provides scripts that implement the processes
+ required to complete everything from starting the network interface for
+ a Time-Sensitive Network to time synchronization using the Precision
+ Time Protocol.

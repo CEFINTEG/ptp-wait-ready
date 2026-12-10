@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 National Institute of Advanced Industrial Science and Technology (AIST)
+
+[Unit]
+Description=Wait for node PTP readiness
+# 本サービスの起動に必要なネットワーク初期化処理 (network-online.target) と
+# ptp4lサービス (ptp4l.service) を必須依存先として起動シーケンスに組み込む。
+Requires=network-online.target ptp4l.service
+# ネットワーク初期化完了後 (network-online.target), かつ,
+# ptp4lサービス(ptp4l.service) 起動後に
+# 本サービスを起動する
+After=network-online.target ptp4l.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/ptp-wait-ready --config /etc/ptp-wait-ready/ptp-wait-ready.yaml
+
+[Install]
+WantedBy=multi-user.target

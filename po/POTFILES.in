@@ -1,0 +1,5 @@
+# List of source files which contain translatable strings.
+# Add project-specific Python files here.
+src/ptp_wait_ready/core_i18n.py
+src/ptp_wait_ready/ptp_wait_ready.py
+src/ptp_wait_ready/cli.py

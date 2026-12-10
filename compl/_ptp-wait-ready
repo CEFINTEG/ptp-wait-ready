@@ -1,0 +1,85 @@
+#
+# -*- coding:utf-8 mode:zsh -*-
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 National Institute of Advanced Industrial Science and Technology (AIST)
+# This file is distributed under the two-clause BSD license.
+# For the full text of the license, see the LICENSE file in the project root directory.
+# このファイルは2条項BSDライセンスの下で配布されています。
+# ライセンス全文はプロジェクト直下の LICENSE を参照してください。
+#
+# OpenAI's ChatGPT partially generated this code.
+# Author has modified some parts.
+# OpenAIのChatGPTがこのコードの一部を生成しました。
+# 著者が修正している部分があります。
+#compdef ptp-wait-ready
+
+#
+# ptp-wait-ready用Zsh補完処理
+#
+
+_ptp-wait-ready()
+{
+    local -a interfaces services
+
+    #
+    # 実行ノードに存在するネットワークインターフェースだけを候補にするための処理
+    #
+    if [[ -d /sys/class/net ]]; then
+        interfaces=(/sys/class/net/*(:t))
+    fi
+
+    #
+    # ptp4l-service候補を実際に登録されているservice unitから取得するための処理
+    #
+    if (( $commands[systemctl] )); then
+        services=(
+            ${(f)"$(
+                systemctl list-unit-files \
+                    --type=service \
+                    --no-legend 2>/dev/null | \
+                    awk '{print $1}'
+            )"}
+        )
+    fi
+
+    #
+    # v2のノード単位readiness用CLIに対応する候補を定義するための処理
+    #
+    _arguments \
+        '(-h --help)'{-h,--help}'[show help message and exit]' \
+        '--config=[YAML configuration file]:configuration file:_files -g "*.{yaml,yml}"' \
+        '--node-role=[expected node PTP role]:role:(GRANDMASTER CLIENT BOUNDARY_CLOCK)' \
+        '*--interface=[network interface included in node readiness evaluation]:interface:->interfaces' \
+        '--ptp4l-service=[systemd service checked with systemctl is-active]:service:->services' \
+        '--pmc=[pmc executable]:command:_command_names -e' \
+        '--pmc-socket=[Unix domain socket passed to pmc with -s]:socket:_files' \
+        '--transport-specific=[pmc transportSpecific value supplied with -t]:value:(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15)' \
+        '--link-timeout=[maximum seconds to wait for carrier UP]:seconds:' \
+        '--port-registration-timeout=[maximum seconds to wait for PORT_PROPERTIES_NP registration]:seconds:' \
+        '--pmc-timeout=[maximum seconds to wait for initial pmc response]:seconds:' \
+        '--sync-timeout=[maximum seconds to wait for node PTP readiness]:seconds:' \
+        '--command-timeout=[maximum seconds for one external command]:seconds:' \
+        '--poll-interval=[polling interval in seconds]:seconds:' \
+        '--max-fault-episodes=[maximum FAULTY episodes per interface]:count:' \
+        '--stable-samples=[number of consecutive node readiness samples required]:count:' \
+        '--max-master-offset-ns=[maximum absolute master_offset for CLIENT or BOUNDARY_CLOCK]:nanoseconds:' \
+        '--require-master-port[require at least one MASTER port for BOUNDARY_CLOCK]' \
+        '--skip-hw-timestamp-check[skip ethtool and PHC hardware timestamping checks]' \
+        '--verbose[enable debug logging]' \
+        '*::argument:->args'
+
+    case "${state}" in
+        interfaces)
+            _describe 'network interface' interfaces
+            ;;
+        services)
+            _describe 'systemd service' services
+            ;;
+        args)
+            return 0
+            ;;
+    esac
+}
+
+_ptp-wait-ready "$@"

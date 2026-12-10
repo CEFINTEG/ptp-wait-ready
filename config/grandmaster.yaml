@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 National Institute of Advanced Industrial Science and Technology (AIST)
+
+# ptp-wait-ready GRANDMASTER configuration example
+version: 2
+node_role: GRANDMASTER
+
+interfaces:
+  - tsnnic0
+  - tsnnic1
+
+ptp4l:
+  service: ptp4l.service
+
+pmc:
+  command: pmc
+  socket: null
+  transport_specific: 1
+
+readiness:
+  stable_samples: 3
+  max_fault_episodes: 3
+
+timeout:
+  link: 30.0
+  port_registration: 30.0
+  pmc: 30.0
+  sync: 180.0
+  command: 5.0
+
+poll_interval: 1.0
+
+hardware_timestamp:
+  check: true

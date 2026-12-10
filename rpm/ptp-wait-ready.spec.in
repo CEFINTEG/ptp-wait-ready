@@ -1,0 +1,89 @@
+Name:           ptp-wait-ready
+Version:        @VERSION@
+Release:        1%{?dist}
+Summary:        A script to wait for PTP time synchronization completion.
+
+License:        BSD
+Source0:        %{name}-%{version}.tar.gz
+
+BuildArch:      noarch
+
+BuildRequires:  python3
+BuildRequires:  python3-devel
+BuildRequires:  python3-setuptools
+BuildRequires:  python3-pyyaml
+BuildRequires:  python3-jsonschema
+BuildRequires:  systemd-rpm-macros
+BuildRequires:  gettext
+BuildRequires:  autoconf
+BuildRequires:  automake
+BuildRequires:  make
+BuildRequires:  gcc
+
+Requires:       python3 >= 3.9
+Requires:       linuxptp
+Requires:       ethtool
+Requires:       systemd
+Requires:       python3-pyyaml
+Requires:       python3-jsonschema
+
+Suggests: bash-completion
+Suggests: zsh
+
+%description
+This package provides scripts that implement the processes
+required to complete everything from starting the network interface for
+a Time-Sensitive Network to time synchronization using
+the Precision Time Protocol.
+
+%prep
+%autosetup -n %{name}-%{version}
+
+%build
+./autogen.sh
+%configure PYTHON=python3
+%make_build
+
+%install
+rm -rf %{buildroot}
+%make_install
+
+# 将来的に.moファイル生成時に有効化する
+# %find_lang %{name}
+
+# パッケージ導入時にserviceをpreset経由で自動enableしないため,
+# unitファイル追加後のdaemon-reloadだけを実行する。
+%post
+systemctl daemon-reload >/dev/null 2>&1 || :
+
+%preun
+%systemd_preun ptp-wait-ready.service
+
+%postun
+%systemd_postun ptp-wait-ready.service
+
+# 将来的に.moファイル生成時に有効化する
+# %files -f %{name}.lang
+%files
+%license LICENSE
+# Python modules
+%dir %{python3_sitelib}/ptp_wait_ready
+%{python3_sitelib}/ptp_wait_ready/*
+%{_bindir}/ptp-wait-ready
+%dir %{_sysconfdir}/ptp-wait-ready
+%{_unitdir}/ptp-wait-ready.service
+%{_datadir}/bash-completion/completions/ptp-wait-ready
+%{_datadir}/zsh/site-functions/_ptp-wait-ready
+%dir %{_docdir}/%{name}
+%dir %{_docdir}/%{name}/examples
+%{_docdir}/%{name}/examples/*
+
+# Add project-specific files here
+
+%changelog
+* Fri Aug 28 2026 National Institute of Advanced Industrial Science and Technology (AIST) <katou.takeharu@aist.go.jp> - 0.1.1-1
+- Add systemd dependencies on network-online.target and ptp4l.service.
+- Add GitHub Actions workflow for release package generation.
+
+* Wed Aug 26 2026 National Institute of Advanced Industrial Science and Technology (AIST) <katou.takeharu@aist.go.jp> - 0.1.0-1
+- Initial RPM package for ptp-wait-ready.
